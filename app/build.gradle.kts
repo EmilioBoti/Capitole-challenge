@@ -102,4 +102,7 @@ dependencies {
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
 
+    // UI Component library
+    implementation(libs.ebot.ui)
+
 }
