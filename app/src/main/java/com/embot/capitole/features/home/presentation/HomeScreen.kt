@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
@@ -33,10 +35,16 @@ fun HomeContent(
     onTabCLicked: (NavTab) -> Unit,
     navigateToFavorite: () -> Unit
 ) {
+
+    val snackBarHostState = remember { SnackbarHostState() }
+
     BaseScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
+        snackBarHost = {
+            SnackbarHost(hostState = snackBarHostState)
+        },
         bottomBar = {
             BottomNavigation(
                 modifier = Modifier.fillMaxWidth(),
@@ -48,7 +56,10 @@ fun HomeContent(
         when(currentTab.value) {
             NavTab.PRODUCTS -> ProductsScreen(
                 paddingValues = paddingValues,
-                navigateToFavorite = navigateToFavorite
+                navigateToFavorite = navigateToFavorite,
+                onShowMessage = { message ->
+                    snackBarHostState.showSnackbar(message)
+                }
             )
             NavTab.FAVORITES -> {}
             NavTab.PROFILE -> {}

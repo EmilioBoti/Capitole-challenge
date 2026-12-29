@@ -18,16 +18,23 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.embot.capitole.R
 import com.embot.capitole.core.data.models.app.Product
 import com.embot.capitole.core.presentation.components.CPButton
@@ -35,24 +42,43 @@ import com.embot.capitole.core.presentation.components.Loader
 import com.embot.capitole.features.products.presentation.component.EmptyContent
 import com.embot.capitole.features.products.presentation.component.StatusContent
 import com.embot.capitole.features.products.presentation.component.ProductItem
+import com.embot.capitole.features.products.presentation.state.ProductEvent
 import com.embot.capitole.features.products.presentation.state.ProductsUiState
 import com.embot.capitole.ui.theme.AppTheme
 import com.embot.capitole.ui.theme.CapitoleTheme
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun ProductsScreen(
     paddingValues: PaddingValues,
     viewModel: ProductsViewModel = hiltViewModel(),
+    onShowMessage: suspend (String) -> Unit = {},
     navigateToFavorite: () -> Unit = {}
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle()
+
+    val context = LocalResources.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    LaunchedEffect(context, lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            viewModel.event.collectLatest { event ->
+                val message = when(event) {
+                    ProductEvent.Fail -> context.getString(R.string.error_generic)
+                    is ProductEvent.ProductAdded -> context.getString(R.string.add_product_message, event.productName)
+                    is ProductEvent.ProductRemoved -> context.getString(R.string.remove_product_message, event.productName)
+                }
+                onShowMessage(message)
+            }
+        }
+    }
 
     ProductsContent(
         paddingValues = paddingValues,
         state = state,
         onToggleFavorite = viewModel::onToggleFavorite,
         onViewFavorite = navigateToFavorite,
-        onRetry = {}
+        onRetry = viewModel::onRetry
     )
 }
 

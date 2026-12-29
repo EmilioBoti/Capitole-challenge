@@ -11,4 +11,6 @@
     <string name="view_favorites">View favorites</string>
     <string name="accessibility_favorite_icon">favorite_icon_button</string>
     <string name="accessibility_product_image">%1$s product image</string>
+    <string name="add_product_message">%1$s product has been added to favorite</string>
+    <string name="remove_product_message">%1$s product has been removed from favorites</string>
 </resources>
