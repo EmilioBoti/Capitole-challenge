@@ -7,6 +7,7 @@ data class Product(
     val description: String = "",
     val category: String,
     val image: String? = null,
+    val isFavorite: Boolean = false,
     val rate: Double = 0.0,
     val count: Int = 0
 )
