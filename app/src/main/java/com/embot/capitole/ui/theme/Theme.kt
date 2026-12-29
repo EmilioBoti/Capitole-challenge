@@ -36,6 +36,11 @@ private val LightColorScheme = lightColorScheme(
     tertiary = Orange
 )
 
+object AppTheme {
+    val dimen: Dimen @Composable get() = Dimen
+    val spacing: Spacing @Composable get() = Spacing
+}
+
 @Composable
 fun CapitoleTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
