@@ -10,10 +10,10 @@ import com.embot.capitole.features.favorites.domain.ToggleResult
 import com.embot.capitole.features.favorites.presentation.state.FavoriteUIState
 import com.embot.capitole.features.products.presentation.state.ProductEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -30,9 +30,13 @@ class FavoriteViewModel @Inject constructor(
     private val _event: MutableSharedFlow<ProductEvent> = MutableSharedFlow()
     val event: SharedFlow<ProductEvent> = _event.asSharedFlow()
 
-    val state: Flow<FavoriteUIState> = repository.getFavoriteProducts()
+    val state: StateFlow<FavoriteUIState> = repository.getFavoriteProducts()
         .map<_, FavoriteUIState> { products ->
-            FavoriteUIState.Success(products)
+            if (products.isEmpty()) {
+                FavoriteUIState.Empty
+            } else {
+                FavoriteUIState.Success(products)
+            }
         }
         .catch { e ->
             if (BuildConfig.DEBUG) e.printStackTrace()

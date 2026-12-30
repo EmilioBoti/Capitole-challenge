@@ -15,6 +15,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.embot.capitole.core.navigation.NavTab
 import com.embot.capitole.core.presentation.components.BottomNavigation
 import com.embot.capitole.core.presentation.layout.BaseScreen
+import com.embot.capitole.features.favorites.presentation.FavoriteScreen
 import com.embot.capitole.features.products.presentation.ProductsScreen
 
 @Composable
@@ -24,7 +25,6 @@ fun HomeScreen(currentTab: NavTab = NavTab.PRODUCTS) {
     HomeContent(
         currentTab = currentTab,
         onTabCLicked = { tab -> currentTab.value = tab },
-        navigateToFavorite = { currentTab.value = NavTab.FAVORITES }
     )
 
 }
@@ -33,7 +33,6 @@ fun HomeScreen(currentTab: NavTab = NavTab.PRODUCTS) {
 fun HomeContent(
     currentTab: State<NavTab>,
     onTabCLicked: (NavTab) -> Unit,
-    navigateToFavorite: () -> Unit
 ) {
 
     val snackBarHostState = remember { SnackbarHostState() }
@@ -56,12 +55,18 @@ fun HomeContent(
         when(currentTab.value) {
             NavTab.PRODUCTS -> ProductsScreen(
                 paddingValues = paddingValues,
-                navigateToFavorite = navigateToFavorite,
+                navigateToFavorite = { onTabCLicked(NavTab.FAVORITES) },
                 onShowMessage = { message ->
                     snackBarHostState.showSnackbar(message)
                 }
             )
-            NavTab.FAVORITES -> {}
+            NavTab.FAVORITES -> FavoriteScreen(
+                paddingValues = paddingValues,
+                goToProducts = { onTabCLicked(NavTab.PRODUCTS) },
+                onShowMessage = { message ->
+                    snackBarHostState.showSnackbar(message)
+                }
+            )
             NavTab.PROFILE -> {}
         }
     }
@@ -73,6 +78,5 @@ fun HomePreview() {
     HomeContent(
         currentTab = remember { mutableStateOf(NavTab.PRODUCTS) },
         onTabCLicked = {},
-        navigateToFavorite = {}
     )
 }

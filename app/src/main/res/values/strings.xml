@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Capitole</string>
     <string name="products_title">Products</string>
+    <string name="favorites_title">Favorites</string>
     <string name="product_price">%1$s €</string>
     <string name="empty_products_title">Unavailable Products</string>
     <string name="empty_products">There is not products available at this moment, come back later.</string>
@@ -13,4 +14,13 @@
     <string name="accessibility_product_image">%1$s product image</string>
     <string name="add_product_message">%1$s product has been added to favorite</string>
     <string name="remove_product_message">%1$s product has been removed from favorites</string>
+    <string name="favorite_empty_title">No Favorite yet</string>
+    <string name="favorite_empty_subtitle">Tap the heart on any product to save it here</string>
+    <string name="browse_products">Browse products</string>
+    <string name="error_generic_title">Unexpected error</string>
+    <plurals name="favorites_item_count">
+        <item quantity="zero">No Items</item>
+        <item quantity="one">%d Item</item>
+        <item quantity="other">%d Items</item>
+    </plurals>
 </resources>
