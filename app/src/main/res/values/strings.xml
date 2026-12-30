@@ -23,6 +23,7 @@
     <string name="email_label">Email</string>
     <string name="phone_label">Phone</string>
     <string name="address_label">Address</string>
+    <string name="profile_error_title">We couldn\'t load your details</string>
     <plurals name="favorites_item_count">
         <item quantity="zero">No Items</item>
         <item quantity="one">%d Item</item>

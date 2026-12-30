@@ -132,7 +132,7 @@ fun ProfileContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = AppTheme.spacing.extraLarge),
-                    title = stringResource(R.string.network_error_title),
+                    title = stringResource(R.string.profile_error_title),
                     body = stringResource(R.string.network_error_body),
                     primaryButton = {
                         CPButton(
