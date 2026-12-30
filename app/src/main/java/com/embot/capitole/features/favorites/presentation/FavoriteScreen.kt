@@ -107,8 +107,13 @@ fun FavoriteContent(
                     fontWeight = FontWeight.Bold
                 )
             )
+
+            val count = when(val state = state.value) {
+                is FavoriteUIState.Success -> state.data.size
+                else -> 0
+            }
             Text(
-                text = pluralStringResource(id = R.plurals.favorites_item_count, count = 0, 0),
+                text = pluralStringResource(id = R.plurals.favorites_item_count, count = count, count),
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Light
                 )
