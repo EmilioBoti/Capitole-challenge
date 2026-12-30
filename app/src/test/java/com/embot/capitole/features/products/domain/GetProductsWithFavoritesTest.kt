@@ -68,6 +68,7 @@ class GetProductsWithFavoritesTest {
             val updatedList = awaitItem()
 
             assertEquals(listOf(false, false, false), updatedList.map { it.isFavorite })
+            cancelAndIgnoreRemainingEvents()
         }
 
     }
@@ -93,6 +94,7 @@ class GetProductsWithFavoritesTest {
             val updatedList = awaitItem()
 
             assertEquals(listOf(false, true, true), updatedList.map { it.isFavorite })
+            cancelAndIgnoreRemainingEvents()
         }
 
     }
