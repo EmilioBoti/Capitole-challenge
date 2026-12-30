@@ -10,6 +10,8 @@ import com.embot.capitole.features.favorites.data.repository.FavoriteRepository
 import com.embot.capitole.features.favorites.data.repository.FavoriteRepositoryImpl
 import com.embot.capitole.features.products.data.repository.ProductsRepository
 import com.embot.capitole.features.products.data.repository.ProductsRepositoryImpl
+import com.embot.capitole.features.profile.data.repository.ProfileRepository
+import com.embot.capitole.features.profile.data.repository.ProfileRepositoryImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -34,6 +36,11 @@ object DataModule {
 
     @Provides
     fun provideFavoriteRepository(repository: FavoriteRepositoryImpl): FavoriteRepository {
+        return repository
+    }
+
+    @Provides
+    fun provideProfileRepository(repository: ProfileRepositoryImpl): ProfileRepository {
         return repository
     }
 

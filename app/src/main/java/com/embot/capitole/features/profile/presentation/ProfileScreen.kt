@@ -17,8 +17,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -26,7 +28,10 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.embot.capitole.R
+import com.embot.capitole.core.data.models.app.Address
 import com.embot.capitole.core.data.models.app.UserProfile
 import com.embot.capitole.core.presentation.components.CPButton
 import com.embot.capitole.core.presentation.components.Loader
@@ -38,12 +43,18 @@ import com.embot.capitole.ui.theme.CapitoleTheme
 @Composable
 fun ProfileScreen(
     paddingValues: PaddingValues,
+    viewModel: ProfileViewModel = hiltViewModel(),
     navigateToFavorite: () -> Unit
 ) {
+
+    val state = viewModel.state.collectAsStateWithLifecycle()
+    val itemsCounts by viewModel.itemsCounts.collectAsStateWithLifecycle()
+
     ProfileContent(
         paddingValues = paddingValues,
-        state = remember { mutableStateOf(ProfileUIState.Failure) },
-        onRetry = {},
+        state = state,
+        itemsCounts = itemsCounts,
+        onRetry = viewModel::onRetry,
         navigateToFavorite = navigateToFavorite
     )
 }
@@ -52,6 +63,7 @@ fun ProfileScreen(
 fun ProfileContent(
     paddingValues: PaddingValues,
     state: State<ProfileUIState>,
+    itemsCounts: Int,
     onRetry: () -> Unit,
     navigateToFavorite: () -> Unit,
 ) {
@@ -84,7 +96,7 @@ fun ProfileContent(
             verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium)
         ) {
             Text(
-                text = "3",
+                text = "$itemsCounts",
                 style = MaterialTheme.typography.displayLarge.copy(
                     fontWeight = FontWeight.Bold,
                     fontSize = 140.sp
@@ -92,6 +104,7 @@ fun ProfileContent(
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
@@ -113,7 +126,6 @@ fun ProfileContent(
                 }
             }
         }
-
         when(val state = state.value) {
             ProfileUIState.Failure -> {
                 StatusContent(
@@ -158,7 +170,7 @@ fun ProfileContent(
                         ProfileField(
                             modifier = Modifier.fillMaxWidth(),
                             title = stringResource(R.string.address_label),
-                            text = it.street
+                            text = it.getLocation()
                         )
                     }
                 }
@@ -203,15 +215,21 @@ fun ProfilePreview() {
         lastname = "Botier",
         email = "Botier@gmail.com",
         phone = "873517634",
-        address = null
+        address = Address(
+            city = "mesa",
+            street = "vally view ln",
+            number = 1342,
+            zipcode = "96378-0245"
+        )
     )
 
     CapitoleTheme {
         ProfileContent(
             paddingValues = PaddingValues(),
             state = remember { mutableStateOf(ProfileUIState.Success(user = user)) },
+            itemsCounts = 6,
             onRetry = {},
-            navigateToFavorite = {}
+            navigateToFavorite = {},
         )
     }
 }

@@ -16,4 +16,18 @@ data class Address(
     val street: String,
     val number: Int,
     val zipcode: String
-)
+) {
+
+    fun getLocation(): String {
+        return buildString {
+            this.append(number)
+            this.append(", ")
+            this.append(street)
+            this.appendLine()
+            this.append(city)
+            this.append(", ")
+            this.append(zipcode)
+        }
+    }
+
+}
