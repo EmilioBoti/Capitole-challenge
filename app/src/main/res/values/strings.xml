@@ -18,6 +18,11 @@
     <string name="favorite_empty_subtitle">Tap the heart on any product to save it here</string>
     <string name="browse_products">Browse products</string>
     <string name="error_generic_title">Unexpected error</string>
+    <string name="profile_title">Profile</string>
+    <string name="favorite_items">Favorite items</string>
+    <string name="email_label">Email</string>
+    <string name="phone_label">Phone</string>
+    <string name="address_label">Address</string>
     <plurals name="favorites_item_count">
         <item quantity="zero">No Items</item>
         <item quantity="one">%d Item</item>

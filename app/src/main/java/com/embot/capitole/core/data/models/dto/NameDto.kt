@@ -6,8 +6,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class NameDto(
-    @SerialName("firstname")
-    val firstname: String = "",
-    @SerialName("lastname")
-    val lastname: String = ""
+    @SerialName("firstname") val firstname: String = "",
+    @SerialName("lastname") val lastname: String = ""
 )

@@ -34,7 +34,7 @@ fun StatusContent(
         contentAlignment = Alignment.Center
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = AppTheme.spacing.large),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium),
         ) {
             icon()

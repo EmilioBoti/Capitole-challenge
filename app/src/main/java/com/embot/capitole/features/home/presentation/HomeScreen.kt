@@ -17,6 +17,7 @@ import com.embot.capitole.core.presentation.components.BottomNavigation
 import com.embot.capitole.core.presentation.layout.BaseScreen
 import com.embot.capitole.features.favorites.presentation.FavoriteScreen
 import com.embot.capitole.features.products.presentation.ProductsScreen
+import com.embot.capitole.features.profile.presentation.ProfileScreen
 
 @Composable
 fun HomeScreen(currentTab: NavTab = NavTab.PRODUCTS) {
@@ -67,7 +68,10 @@ fun HomeContent(
                     snackBarHostState.showSnackbar(message)
                 }
             )
-            NavTab.PROFILE -> {}
+            NavTab.PROFILE -> ProfileScreen(
+                paddingValues = paddingValues,
+                navigateToFavorite = { onTabCLicked(NavTab.FAVORITES) },
+            )
         }
     }
 }
