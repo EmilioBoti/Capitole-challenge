@@ -7,7 +7,4 @@ import kotlinx.coroutines.flow.Flow
 interface ProductsRepository {
 
     suspend fun getProducts(): List<Product>
-    fun getFavoritesIds(): Flow<List<Int>>
-    suspend fun saveProduct(entity: FavoriteEntity)
-    suspend fun removeProduct(id: Int)
 }

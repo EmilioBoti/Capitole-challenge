@@ -6,6 +6,8 @@ import com.embot.capitole.core.data.coroutine.DefaultDispatcherProvider
 import com.embot.capitole.core.data.coroutine.DispatcherProvider
 import com.embot.capitole.core.data.local.CapitoleDataBase
 import com.embot.capitole.core.data.local.ProductDao
+import com.embot.capitole.features.favorites.data.repository.FavoriteRepository
+import com.embot.capitole.features.favorites.data.repository.FavoriteRepositoryImpl
 import com.embot.capitole.features.products.data.repository.ProductsRepository
 import com.embot.capitole.features.products.data.repository.ProductsRepositoryImpl
 import dagger.Module
@@ -27,6 +29,11 @@ object DataModule {
 
     @Provides
     fun provideProductsRepository(repository: ProductsRepositoryImpl): ProductsRepository {
+        return repository
+    }
+
+    @Provides
+    fun provideFavoriteRepository(repository: FavoriteRepositoryImpl): FavoriteRepository {
         return repository
     }
 

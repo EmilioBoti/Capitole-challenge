@@ -3,14 +3,20 @@ package com.embot.capitole.features.products.presentation
 import app.cash.turbine.test
 import com.embot.capitole.core.MainDispatcherRule
 import com.embot.capitole.core.builders.product
+import com.embot.capitole.core.fakes.FakeFavoriteRepository
 import com.embot.capitole.core.fakes.FakeProductsRepository
+import com.embot.capitole.core.stubs.FailingFavoriteRepository
 import com.embot.capitole.core.stubs.FailingProductsRepository
+import com.embot.capitole.features.favorites.data.repository.FavoriteRepository
+import com.embot.capitole.features.favorites.domain.ToggleFavorite
 import com.embot.capitole.features.products.data.repository.ProductsRepository
 import com.embot.capitole.features.products.domain.GetProductsWithFavorites
 import com.embot.capitole.features.products.presentation.state.ProductEvent
 import com.embot.capitole.features.products.presentation.state.ProductsUiState
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
@@ -19,15 +25,33 @@ class ProductsViewModelTest {
     @get:Rule
     val mainDispatcherRule: MainDispatcherRule = MainDispatcherRule()
 
+    lateinit var fakeProductsRepository: FakeProductsRepository
+    lateinit var fakeFavoriteRepository: FakeFavoriteRepository
 
     private fun createViewModel(
-        repository: ProductsRepository
+        repository: ProductsRepository = fakeProductsRepository,
+        favoriteRepository: FavoriteRepository = fakeFavoriteRepository
     ): ProductsViewModel {
-        val getProductsWithFavorites = GetProductsWithFavorites(repository)
+        val getProductsWithFavorites = GetProductsWithFavorites(repository, favoriteRepository)
+        val toggleFavorite = ToggleFavorite(favoriteRepository)
 
         return ProductsViewModel(
-            getProductsWithFavorites, repository
+            getProductsWithFavorites,
+            toggleFavorite
         )
+    }
+
+
+    @Before
+    fun setUp() {
+        fakeProductsRepository = FakeProductsRepository()
+        fakeFavoriteRepository = FakeFavoriteRepository()
+    }
+
+    @After
+    fun tearDown() {
+        fakeProductsRepository.clear()
+        fakeFavoriteRepository.clear()
     }
 
 
@@ -38,9 +62,12 @@ class ProductsViewModelTest {
             withTitle("T-Shirt")
         }
 
-        val repository = FakeProductsRepository(favoritesIds = listOf(), products = listOf(product))
+        fakeProductsRepository.setProduct(listOf(product))
+        fakeFavoriteRepository.setFavoritesIds(listOf())
 
-        val viewModel = createViewModel(repository)
+        fakeFavoriteRepository.setFavorites(listOf(product))
+
+        val viewModel = createViewModel(fakeProductsRepository, fakeFavoriteRepository)
 
         viewModel.state.test {
             val result = awaitItem()
@@ -88,6 +115,7 @@ class ProductsViewModelTest {
     @Test
     fun `given a repository error when onToggleFavorite then emits ProductEvent Fail`() = runTest(mainDispatcherRule.scheduler) {
         val repository = FailingProductsRepository(Exception("fail to toggle favorites"))
+        val favoriteRepository = FailingFavoriteRepository(Exception("fail to toggle favorites"))
 
         val product = product {
             withId(1)
@@ -95,7 +123,7 @@ class ProductsViewModelTest {
             withIsFavorite(true)
         }
 
-        val viewModel = createViewModel(repository)
+        val viewModel = createViewModel(repository, favoriteRepository = favoriteRepository)
 
         viewModel.event.test {
 
@@ -115,9 +143,11 @@ class ProductsViewModelTest {
             withTitle("T-Shirt")
             withIsFavorite(false)
         }
-        val repository = FakeProductsRepository(favoritesIds = listOf(), products = listOf(product))
 
-        val viewModel = createViewModel(repository)
+        fakeProductsRepository.setProduct(listOf(product))
+        fakeFavoriteRepository.setFavoritesIds(listOf())
+
+        val viewModel = createViewModel(repository = fakeProductsRepository, favoriteRepository = fakeFavoriteRepository)
 
         viewModel.event.test {
 
@@ -137,9 +167,11 @@ class ProductsViewModelTest {
             withTitle("T-Shirt")
             withIsFavorite(true)
         }
-        val repository = FakeProductsRepository(favoritesIds = listOf(), products = listOf(product))
 
-        val viewModel = createViewModel(repository)
+        fakeProductsRepository.setProduct(listOf(product))
+        fakeFavoriteRepository.setFavoritesIds(listOf())
+
+        val viewModel = createViewModel(repository = fakeProductsRepository, favoriteRepository = fakeFavoriteRepository)
 
         viewModel.event.test {
 

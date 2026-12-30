@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.embot.capitole.BuildConfig
 import com.embot.capitole.core.data.models.app.Product
+import com.embot.capitole.features.favorites.domain.ToggleFavorite
+import com.embot.capitole.features.favorites.domain.ToggleResult
 import com.embot.capitole.features.products.data.mappers.toFavoriteEntity
 import com.embot.capitole.features.products.data.repository.ProductsRepository
 import com.embot.capitole.features.products.domain.GetProductsWithFavorites
@@ -33,7 +35,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @HiltViewModel
 class ProductsViewModel @Inject constructor(
     getProductsWithFavorites: GetProductsWithFavorites,
-    private val repository: ProductsRepository
+    private val toggleFavorite: ToggleFavorite
 ) : ViewModel() {
 
     private val _event: MutableSharedFlow<ProductEvent> = MutableSharedFlow()
@@ -64,39 +66,18 @@ class ProductsViewModel @Inject constructor(
     fun onRetry() { retry.update { it + 1 } }
 
     fun onToggleFavorite(product: Product) {
-        if (product.isFavorite) {
-            removeProduct(product = product)
-        } else {
-            saveProduct(product = product)
-        }
-    }
-
-    private fun saveProduct(product: Product) {
         viewModelScope.launch {
-            try {
-                val entity = product.toFavoriteEntity()
-                repository.saveProduct(entity = entity)
-                _event.emit(ProductEvent.ProductAdded(product.title))
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (e: Exception) {
-                if (BuildConfig.DEBUG) { e.printStackTrace() }
-                _event.emit(ProductEvent.Fail)
-            }
-        }
-    }
-
-    private fun removeProduct(product: Product) {
-        viewModelScope.launch {
-            try {
-                repository.removeProduct(id = product.id)
-                _event.emit(ProductEvent.ProductRemoved(product.title))
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (e: Exception) {
-                if (BuildConfig.DEBUG) { e.printStackTrace() }
-                _event.emit(ProductEvent.Fail)
-            }
+            toggleFavorite(product = product)
+                .onSuccess { result ->
+                    val event = when(result) {
+                        is ToggleResult.Added -> ProductEvent.ProductAdded(result.productName)
+                        is ToggleResult.Removed -> ProductEvent.ProductRemoved(result.productName)
+                    }
+                    _event.emit(event)
+                }
+                .onFailure {
+                    _event.emit(ProductEvent.Fail)
+                }
         }
     }
 

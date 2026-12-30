@@ -2,12 +2,15 @@ package com.embot.capitole.features.products.domain
 
 import app.cash.turbine.test
 import com.embot.capitole.core.builders.product
+import com.embot.capitole.core.fakes.FakeFavoriteRepository
 import com.embot.capitole.core.fakes.FakeProductsRepository
-import com.embot.capitole.features.products.data.mappers.toFavoriteEntity
+import com.embot.capitole.features.favorites.data.repository.FavoriteRepository
 import com.embot.capitole.features.products.data.repository.ProductsRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Test
 import kotlin.collections.map
 
@@ -30,40 +33,57 @@ class GetProductsWithFavoritesTest {
         favorite
     )
 
+
+    lateinit var fakeFavoriteRepository: FakeFavoriteRepository
+    lateinit var fakeProductsRepository: FakeProductsRepository
+
+
+    @Before
+    fun setup() {
+        fakeFavoriteRepository = FakeFavoriteRepository()
+        fakeProductsRepository = FakeProductsRepository().apply {
+            this.setProduct(products)
+        }
+    }
+
+    @After
+    fun tearDown() {
+        fakeFavoriteRepository.clear()
+        fakeProductsRepository.clear()
+    }
+
+
     private fun createUseCase(
-        repository: ProductsRepository
+        productRepository: ProductsRepository = fakeProductsRepository,
+        favoriteRepository: FavoriteRepository = this.fakeFavoriteRepository
     ): GetProductsWithFavorites {
         return GetProductsWithFavorites(
-            repository = repository
+            repository = productRepository,
+            favoriteRepository = favoriteRepository
         )
     }
 
     @Test
     fun `given favoriteIds when GetProductsWithFavorites then emits mark products as favorite when id is in favoriteIds`() = runTest {
-        val fakeProductsRepository = FakeProductsRepository(
-            favoritesIds = listOf(2, 3),
-            products = products
-        )
-        val result = (createUseCase(fakeProductsRepository)()).first()
+        fakeFavoriteRepository.setFavoritesIds(listOf(2, 3))
+
+        val result = (createUseCase(fakeProductsRepository, fakeFavoriteRepository)()).first()
 
         assertEquals(listOf(false, true, false), result.map { it.isFavorite })
     }
 
     @Test
     fun `given favoriteIds when removeProduct then emits an updated list with the product not marked as favorite`() = runTest {
-        val fakeProductsRepository = FakeProductsRepository(
-            favoritesIds = listOf(2),
-            products = products
-        )
+        fakeFavoriteRepository.setFavoritesIds(listOf(2))
 
-        val result = createUseCase(fakeProductsRepository)()
+        val result = createUseCase(fakeProductsRepository, fakeFavoriteRepository)()
 
         result.test {
             val list = awaitItem()
 
             assertEquals(listOf(false, true, false), list.map { it.isFavorite })
 
-            fakeProductsRepository.removeProduct(id = 2)
+            fakeFavoriteRepository.removeProduct(id = 2)
 
             val updatedList = awaitItem()
 
@@ -75,21 +95,16 @@ class GetProductsWithFavoritesTest {
 
     @Test
     fun `given favoriteIds when saveProduct then emits an updated list with the product marked as favorite`() = runTest {
-        val fakeProductsRepository = FakeProductsRepository(
-            favoritesIds = listOf(2),
-            products = products
-        )
+        fakeFavoriteRepository.setFavoritesIds(listOf(2))
 
-        val favorite = favorite.toFavoriteEntity()
-
-        val result = createUseCase(fakeProductsRepository)()
+        val result = createUseCase(fakeProductsRepository, fakeFavoriteRepository)()
 
         result.test {
             val list = awaitItem()
 
             assertEquals(listOf(false, true, false), list.map { it.isFavorite })
 
-            fakeProductsRepository.saveProduct(entity = favorite)
+            fakeFavoriteRepository.saveProduct(entity = favorite)
 
             val updatedList = awaitItem()
 

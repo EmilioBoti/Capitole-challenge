@@ -12,11 +12,4 @@ class FailingProductsRepository(
 
     override suspend fun getProducts(): List<Product> { throw exception }
 
-    override fun getFavoritesIds(): Flow<List<Int>> {
-        return flowOf(emptyList())
-    }
-
-    override suspend fun saveProduct(entity: FavoriteEntity) { throw exception }
-
-    override suspend fun removeProduct(id: Int) { throw exception }
 }
