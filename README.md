@@ -38,5 +38,34 @@ Make sure `ANDROID_HOME` points to your Android SDK (or that `local.properties` 
 ./gradlew connectedDebugAndroidTest  # UI tests, need a running emulator or device
 ```
 ```
-NOTE: if the app does not launch, check it get install and open it. 
+NOTE: if the app does not launch, check it get install and open it.
 ```
+
+## Architecture
+
+The app follows **MVVM** with layers that only depend on the layer below:
+
+Presentation → ViewModel → Domain (use cases) → Repository → Service (LocalDatasource and RemoteDataSource)
+
+![Architecture](docs/images/high_level_architecture.png)
+
+
+-   **Presentation**: renders state and forwards user events. No data access, so it is tested
+    by passing props.
+-   **ViewModel**: owns screen state (search, currentFilter, favorites filter) and combines queries
+    into one UI state object per screen.
+-   **Domain**: Business rule.
+-   **Repository**: the single source of truth for a feature. Picks the data source, maps DTOs into app models.
+-   **Data**: raw access to the API (Retrofit) or the local database (Room). Returns DTOs.
+
+
+## Key decisions and trade-offs
+
+**No HTTP error mapping**: The viewModel maps any exception error to UI error. Why: the app display one type of error message. 
+so mapping between error types would add complexity with no visual benefit. The trade-off is that users can't tell a connection problem from a server error. 
+
+**The products screen state is built from flows**: GetProductsWithFavorites are combined, then retry flatMapLatest. Why: older requests are cancelled when perform multiplay times, so there’s no avoid repeated API calls.
+
+## What I would improve
+
+- **Paginated product loading**: The app currently fetches and renders all products at once. This wouldn't scale to a large catalog of products, so I would load products in pages and fetch the next one as the user scrolls.
