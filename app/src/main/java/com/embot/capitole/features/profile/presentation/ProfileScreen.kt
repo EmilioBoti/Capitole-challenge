@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -67,20 +69,24 @@ fun ProfileContent(
     onRetry: () -> Unit,
     navigateToFavorite: () -> Unit,
 ) {
+    val scrollState = rememberScrollState()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(scrollState)
             .background(color = MaterialTheme.colorScheme.background)
-            .padding(horizontal = AppTheme.spacing.large),
+            .padding(
+                start = paddingValues.calculateStartPadding(LayoutDirection.Rtl) + AppTheme.spacing.large,
+                end = paddingValues.calculateEndPadding(LayoutDirection.Ltr) + AppTheme.spacing.large,
+            ),
         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    top = paddingValues.calculateTopPadding(),
-                    start = paddingValues.calculateStartPadding(LayoutDirection.Rtl),
-                    end = paddingValues.calculateEndPadding(LayoutDirection.Ltr)
+                    top = paddingValues.calculateTopPadding()
                 )
         ) {
             Text(
@@ -151,8 +157,7 @@ fun ProfileContent(
             is ProfileUIState.Success -> {
                 Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
+                        .fillMaxSize()
                         .padding(top = AppTheme.spacing.large),
                     verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.large)
                 ) {

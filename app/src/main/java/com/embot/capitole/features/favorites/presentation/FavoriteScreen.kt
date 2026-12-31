@@ -139,7 +139,10 @@ fun FavoriteContent(
             FavoriteUIState.Loading -> Loader(modifier = Modifier.fillMaxSize())
             is FavoriteUIState.Success -> {
                 LazyColumn(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(
+                        start = paddingValues.calculateStartPadding(LayoutDirection.Rtl),
+                        end = paddingValues.calculateEndPadding(LayoutDirection.Ltr)
+                    ),
                     verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium)
                 ) {
                     items(

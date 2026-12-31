@@ -138,7 +138,10 @@ fun ProductsContent(
                     )
                 } else {
                     LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().padding(
+                            start = paddingValues.calculateStartPadding(LayoutDirection.Rtl),
+                            end = paddingValues.calculateEndPadding(LayoutDirection.Ltr)
+                        ),
                         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium)
                     ) {
                         items(
