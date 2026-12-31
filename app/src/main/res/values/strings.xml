@@ -2,7 +2,7 @@
     <string name="app_name">Capitole</string>
     <string name="products_title">Products</string>
     <string name="favorites_title">Favorites</string>
-    <string name="product_price">%1$s €</string>
+    <string name="product_price">%1$,.2f €</string>
     <string name="empty_products_title">Unavailable Products</string>
     <string name="empty_products">There is not products available at this moment, come back later.</string>
     <string name="network_error_title">"We couldn't load the products"</string>
